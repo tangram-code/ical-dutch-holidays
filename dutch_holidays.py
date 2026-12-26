@@ -22,13 +22,11 @@ END_YEAR = 2050
 TIMEZONE = ZoneInfo("Europe/Amsterdam")
 OUTPUT_FILE = "dutch_holidays.ics"
 
-# Hindu festival calculations use a local Dutch reference point.
-# Amersfoort is a central-NL default; change these if you want another city.
+# Referentiepunt: Amersfoort.
 HINDU_LATITUDE = 52.1561
 HINDU_LONGITUDE = 5.3878
 
-# Screen the local Pradosh period from sunset through the next 90 minutes.
-# The exact religious muhurta can differ by tradition and local panchang.
+# Pradosh-venster na lokale zonsondergang.
 HINDU_PRADOSH_DURATION_MINUTES = 90
 HINDU_TITHI_SAMPLE_STEP_MINUTES = 5
 
@@ -37,14 +35,6 @@ MONTHS = [
     "juli", "augustus", "september", "oktober", "november",
     "december",
 ]
-
-ISLAMIC_DATE_DESCRIPTION = (
-    "De datum is gebaseerd op de Umm al-Qura-kalender. "
-    "De daadwerkelijke datum kan één dag verschillen door de "
-    "waarneming van de zichtbare maan. Dit kan ook verschillen "
-    "tussen landen en islamitische gemeenschappen, waaronder Nederland."
-)
-
 
 # ============================================================
 # CALENDAR INITIALIZATION
@@ -204,13 +194,7 @@ def hijri_to_gregorian(hijri_year, hijri_month, hijri_day):
 
 
 def add_islamic_events(year):
-    """Add consensus-based Dutch Islamic dates with stable event identifiers.
-
-    The source module combines official Dutch RHCN month-start announcements
-    with AlAdhan UAQ and DIYANET calculations. Calculations remain provisional.
-    """
-    # The complete range is generated once per run; only add events belonging
-    # to this Gregorian year in the existing yearly loop.
+    """Voeg Islamitische feestdagen voor dit kalenderjaar toe."""
     for islamic_event in get_islamic_events(START_YEAR, END_YEAR):
         if islamic_event["date"].year != year:
             continue

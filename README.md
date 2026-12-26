@@ -2,7 +2,7 @@
 
 ## Installatie
 
-Pak de ZIP uit en plaats de inhoud rechtstreeks in de root van je GitHub-repository: `dutch_holidays.py`, `islamic_calendar.py`, `requirements.txt`, `README.md` en de map `.github/workflows/`. Upload niet alleen het ZIP-bestand zelf. De map `data/` wordt automatisch aangemaakt.
+Plaats de bestanden uit deze map in de hoofdmap van je GitHub-repository. Installeer lokaal met:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -11,28 +11,27 @@ python dutch_holidays.py
 
 De uitvoer is `dutch_holidays.ics`.
 
-## Islamitische datums: bronbeleid
+## Islamitische datums
 
-- **RHCN**: de Nederlandse aankondiging van een Hijri-maand via de officiële openbare iCal-feed is leidend zodra deze beschikbaar is. De maandstart wordt gebruikt; voor 10 Dhul Hijjah wordt dag 10 afgeleid van de aangekondigde maandstart.
-- **AlAdhan UAQ en DIYANET**: twee onafhankelijke kalenderberekeningen voor voorlopige datums en kruiscontrole.
-- **Overeenstemming**: als UAQ en DIYANET dezelfde datum geven, wordt die als voorlopige berekende consensus opgeslagen. Dat is nadrukkelijk geen maanwaarnemingsbesluit.
-- **Verschil**: als de berekeningen uiteenlopen en er geen RHCN-bekendmaking is, blijft UAQ de voorlopige basisdatum en wordt het verschil in de agendaomschrijving vermeld. De workflow kiest niet stilzwijgend een religieuze autoriteit namens alle gemeenschappen.
-- **Fallback**: bij een tijdelijke netwerkstoring worden laatst bekende brondata gebruikt; waar die ontbreken, wordt `hijridate` als voorlopige Umm al-Qura-fallback gebruikt.
+- RHCN is de Nederlandse referentiebron wanneer een maandstart in de feed staat.
+- AlAdhan UAQ en Diyanet worden gebruikt voor berekeningen en vergelijking.
+- Bij overeenstemming blijft een toekomstige datum voorlopig; bij verschil wordt het verschil vermeld.
+- Datums in het verleden worden bij de eerste run automatisch vastgezet in `data/islamic_dates.json`. Nieuwe bronupdates wijzigen ze daarna niet meer.
+- Een datum kan handmatig worden vastgezet of gecorrigeerd via `data/islamic_overrides.json`. Gebruik als sleutel `HIJRI-JAAR-MAAND-DAG` en als waarde de Gregoriaanse datum (`JJJJ-MM-DD`). Voorbeelden van sleutels: `1447-09-01` (start Ramadan), `1447-10-01` (Suikerfeest) en `1447-12-10` (Offerfeest).
+- Een handmatige override heeft voorrang op een automatisch vastgezette datum. Verwijder de override weer als je terug wilt naar de automatisch opgeslagen datum.
 
-De cache in `data/islamic_dates.json` wordt meegecommit. Daardoor blijven de laatste succesvolle bronresultaten beschikbaar wanneer een API tijdelijk niet bereikbaar is.
+`data/islamic_dates.json` bewaart broncache en automatisch vastgezette historische datums. Dit bestand wordt door GitHub Actions meegecommit.
 
-## Ramadan-weergave
+## Agendaweergave
 
-Ramadan blijft **één agenda-item van één kalenderdag**. De titel bevat de berekende duur, bijvoorbeeld `Ramadan (8 februari t/m 9 maart · 30 dagen)`. De volledige periode wordt dus niet als een meerdaags blok in de agenda weergegeven.
-
-Suikerfeest blijft twee dagen en Offerfeest vijf dagen.
+Ramadan blijft één agenda-item. De titel bevat de periode en duur. Suikerfeest duurt twee dagen en Offerfeest vijf dagen. De beschrijving toont alleen status, Hijri-jaar, bron en referentieplaats (Amersfoort).
 
 ## Automatische updates
 
-GitHub Actions controleert wekelijks op zondag om 20:17 UTC (21:17 Nederlandse wintertijd / 22:17 zomertijd). Daarmee wordt de RHCN-feed één keer per week opgehaald. AlAdhan-resultaten worden lokaal gecachet en normaal gesproken pas na 30 dagen opnieuw opgevraagd; historische resultaten blijven in de cache staan. De allereerste run vult de cache voor de volledige ingestelde periode en kan daardoor meer API-aanvragen doen dan de gewone wekelijkse runs.
+GitHub Actions controleert wekelijks op zondag om 20:17 UTC. AlAdhan-resultaten worden maximaal eens per 30 dagen opnieuw opgevraagd; de RHCN-feed wordt wekelijks gecontroleerd. De eerste run kan meer API-verzoeken doen om de cache op te bouwen.
 
-De workflow commit alleen wanneer de ICS of broncache is gewijzigd. Geplande workflows draaien vanaf de default branch. Zorg dat GitHub Actions is ingeschakeld en dat de workflow `contents: write` mag gebruiken. Je kunt de workflow ook handmatig starten via **Actions → Update Dutch holidays calendar → Run workflow**.
+De workflow commit alleen gewijzigde agenda- en cachebestanden. Zet GitHub Actions aan en geef de workflow `contents: write`-rechten. Start de eerste run via **Actions → Update Dutch holidays calendar → Run workflow**.
 
-## Belangrijke beperking
+## Opmerking
 
-RHCN publiceert vaststellingen volgens de eigen Nederlandse waarnemingsmethode en gemeenschap. Andere Nederlandse moslimgemeenschappen kunnen andere keuzes volgen. Een berekende datum kan daarom nooit als universeel definitief worden gegarandeerd.
+Een historische datum wordt vastgezet op basis van de beste informatie die bij de eerste run beschikbaar is. Dat betekent niet automatisch dat er een officiële Nederlandse waarnemingsbevestiging is. Verschillende gemeenschappen kunnen verschillende methodes volgen.
